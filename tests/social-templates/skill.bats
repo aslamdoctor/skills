@@ -41,3 +41,8 @@ ROOT="$BATS_TEST_DIRNAME/../.."
 @test "unfilled_slot_keeps_name_drops_examples" {
 	rg -qF '`[what: videos about budget travel, ...]` becomes `[what]`' "$D/SKILL.md"
 }
+
+@test "instruction_lines_go_to_attach_note" {
+	rg -qF 'Attach a screenshot' "$D/SKILL.md"
+	rg -qF 'Attach: <' "$D/SKILL.md"
+}

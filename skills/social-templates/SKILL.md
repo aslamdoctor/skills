@@ -30,6 +30,7 @@ Pick one category, then read only its file. Never load all files.
 4. **Fill every slot** (`[name: examples]`) from what the user said. The text after the colon is examples for you, never copy it into the post.
    - If slots can't be inferred, ask once, listing all the missing ones in one message. Do not ask one at a time.
    - If the user skips a slot or says "just write it", leave the slot name only, with the examples removed: `[what: videos about budget travel, ...]` becomes `[what]`.
+   - **Instruction lines** like `[Attach a screenshot of the prompt, workflow or settings]` or `[Film the machine in use]` are notes for the user, not post text. Leave them out of the post and list them under it as `Attach: <what to attach>`.
    - **Prompt-style templates** (about 20 of them, e.g. #4, #65, #193) have no `[...]` slots. They're a short list of things to think about, not post text. Treat the list as a brief: ask for the facts it calls for if the user hasn't given them, then write prose. Never output the bullets themselves.
 5. **Run the anti-slop pass**: read `references/anti-slop.md` and fix every line that fails, including em dashes that came from the template.
 6. **Output**:
@@ -38,6 +39,7 @@ Pick one category, then read only its file. Never load all files.
    ```text
    <the post>
    ```
+   Attach: <only if the template had an instruction line>
    Used: <Category> #<n> <title> · Alternatives: #<a>, #<b>
    ````
 
