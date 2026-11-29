@@ -52,7 +52,7 @@ Never use these words or phrases. Pick the plain word a person would say out lou
 ## 5. Fidelity
 
 - Never invent facts, numbers, names, quotes or results.
-- A slot the user didn't fill and didn't want to answer stays as `[slot]`.
+- A slot the user didn't fill and didn't want to answer stays as its bare name, like `[what]`, with the examples removed.
 - Keep the user's own phrasing when they gave a good one.
 
 ## Final check

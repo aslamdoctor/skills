@@ -32,3 +32,12 @@ ROOT="$BATS_TEST_DIRNAME/../.."
 	run rg -q '—' "$D/SKILL.md" "$D/README.md" "$D/references/anti-slop.md"
 	[ "$status" -eq 1 ]
 }
+
+@test "handles_prompt_style_templates" {
+	rg -qi 'prompt-style' "$D/SKILL.md"
+	rg -qi 'write prose' "$D/SKILL.md"
+}
+
+@test "unfilled_slot_keeps_name_drops_examples" {
+	rg -qF '`[what: videos about budget travel, ...]` becomes `[what]`' "$D/SKILL.md"
+}
