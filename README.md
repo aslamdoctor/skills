@@ -13,6 +13,7 @@ Agent skills I use day to day. Each one is a folder with a `SKILL.md`, in the [A
 | [content‑creator](skills/content-creator) | SEO blog content with brand voice analysis, plus Python scripts for voice and SEO scoring |
 | [social‑content](skills/social-content) | Platform-specific posts for LinkedIn, X, Instagram, TikTok and Facebook |
 | [cover‑image](skills/cover-image) | Cover image prompts in 20+ hand-drawn styles |
+| [social‑templates](skills/social-templates) | Writes a post from a one-line idea using 358 proven templates, with an anti-slop pass so it doesn't read AI-written |
 
 ## Install
 
