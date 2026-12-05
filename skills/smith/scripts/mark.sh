@@ -13,7 +13,7 @@ pr=""
 [[ $ref == *"/pull/"* ]] && pr=$ref
 backend=$(run_backend)
 session=""
-[ "$backend" = herdr-app ] || session=$(agent_session "$(worker_agent "$id")")
+[ "$backend" = herdr ] && session=$(agent_session "$(worker_agent "$id")")
 
 run_update '.tasks[$id] = ((.tasks[$id] // {id:$id}) + {gate:$gate, gate_text:$text, ref:$ref, updated:$now})
 	| if $pr != "" then .tasks[$id].pr = $pr else . end
@@ -34,6 +34,16 @@ herdr-app)
 	run_update '.tasks[$id].gate_sent = ($sent == "true") | .tasks[$id].needs_you = true' \
 		--arg id "$id" --arg sent "$sent"
 	[ "$sent" = true ] || suffix=" (orchestrator not reached; the watcher will report it)"
+	;;
+rex)
+	window=$(worker_window "$id")
+	if [ -n "$window" ]; then
+		name=$(worker_label "$id")
+		label="$name · $gate"
+		[ "$gate" = question ] && label="$name ?"
+		rex window rename "$window" "$label" >/dev/null 2>&1 || true
+	fi
+	run_update '.tasks[$id].needs_you = true' --arg id "$id"
 	;;
 *)
 	pane=$(task_field "$id" pane)

@@ -14,6 +14,13 @@ if [ "$(run_backend)" = herdr-app ]; then
 		done
 	exit 0
 fi
+if [ "$(run_backend)" = rex ]; then
+	jq -r '.tasks[] | [.id, (.kind // "claude"), (.gate // ""), ((.gate_text // "") | gsub("\\|"; "/")), (.pr // "")] | join("\u001f")' "$RUN/run.json" |
+		while IFS=$'\x1f' read -r id kind gate text pr; do
+			echo "| #$id | $(worker_label "$id") ($(rex_state "$(worker_block "$id")")) | $kind | $gate | $text | $pr |"
+		done
+	exit 0
+fi
 jq -r '.tasks[] | [.id, .agent, (.kind // "claude"), (.pane // ""), (.gate // ""), ((.gate_text // "") | gsub("\\|"; "/")), (.pr // "")] | @tsv' "$RUN/run.json" |
 	while IFS=$'\t' read -r id agent kind pane gate text pr; do
 		if [ "$kind" = custom ]; then state=$(pane_alive "$pane" && echo alive || echo closed); else state=$(agent_state "$agent"); fi

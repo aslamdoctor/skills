@@ -46,3 +46,13 @@
 | Tab id doesn't look like the label | The `herdr.tab` label value is the tab id (`tb…`), not the worker name | Use the recorded `.tab` from `run.json` |
 | Worker shows twice in the sidebar (nested under the orchestrator and in another space) | It was placed in a space other than the orchestrator's, so the sidebar lists it under its parent and under that space | spawn.sh puts workers in the orchestrator's space (`orchestrator.space` from preflight). Rerun `S/app/preflight.sh` on older runs |
 | Unsure which hc version works | hc 0.1.16 (herdr-app 0.1.16) is the verified version | Check `hc --version` and test a spawn and a send before a large run on another version |
+
+## Rex
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| Worker status is `blocked` right after spawn | Claude Code and agy ask for folder trust on first run in a new worktree path | Read the screen with `rex capture -b <block> --trim --unwrap \| tail -n 50`, bring the dialog to the user, then relay the answer with `S/rex/send.sh` |
+| `send.sh` exits 2 ("screen has not changed") | The agent accepted the input but hadn't rendered output within `SEND_WAIT` (8 s), or was busy | Capture the screen before resending so you don't send the same prompt twice |
+| `--notify` watcher types while you are in a dialog | `rex send` writes straight to the orchestrator's block without Herdr's human-typing pause | Prefer default background-task watch mode whenever your orchestrator supports it (Claude Code, agy) |
+| Tab title still shows the old gate after answering | Prompt was sent directly with `rex send` instead of `S/rex/send.sh` | Always use `S/rex/send.sh`, which resets the tab title back to `code-<id>` / `review-<id>` and updates `gate_lines` |
+| Worker exited immediately after spawn (`status=gone`) | Missing binary, bad CLI flag, or auth error in the worker's shell | Rex preserves panes after quick failures; read the error with `rex capture -b <block> --trim --unwrap` before closing the tab |

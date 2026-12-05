@@ -1,6 +1,6 @@
 ---
 name: smith
-description: Orchestrate several coding tasks or PR reviews in parallel from one Herdr pane or the Herdr app, with any coding agent (Claude Code, Codex, OpenCode, Pi, Cursor or any other CLI agent Herdr supports). Each issue gets its own git worktree, a background Herdr tab and a worker agent; each open PR gets a review worker in a tab of its own. Workers can be different kinds in one run. They stop at gates (spec, implemented, pr), show their gate in the Herdr sidebar and report back to this orchestrator session, which relays the user's decisions. A run is saved to disk, so workers can be resumed with their full conversation later. Use when the user wants to work on multiple issues or tasks at once, e.g. "work on 101 and 102 in parallel", "spin up workers for these issues", "smith 101 102 103", "/smith", "smith 5737 5760" with PR numbers to review them, "use codex workers", "pick N issues and run them in parallel", or "resume yesterday's smith run". Requires Herdr (HERDR_ENV=1) or the Herdr app (hc).
+description: Orchestrate several coding tasks or PR reviews in parallel from one Herdr pane, the Herdr app, or a Rex terminal, with any coding agent (Claude Code, Codex, OpenCode, Pi, Cursor or any other CLI agent). Each issue gets its own git worktree, a background tab and a worker agent; each open PR gets a review worker in a tab of its own. Workers can be different kinds in one run. They stop at gates (spec, implemented, pr), show their gate in the sidebar or tab title and report back to this orchestrator session, which relays the user's decisions. A run is saved to disk, so workers can be resumed with their full conversation later. Use when the user wants to work on multiple issues or tasks at once, e.g. "work on 101 and 102 in parallel", "spin up workers for these issues", "smith 101 102 103", "/smith", "smith 5737 5760" with PR numbers to review them, "use codex workers", "pick N issues and run them in parallel", or "resume yesterday's smith run". Requires Herdr (HERDR_ENV=1), the Herdr app (hc), or Rex (REX_BLOCK).
 ---
 
 # Smith
@@ -17,8 +17,9 @@ Prompt templates are in `references/prompts.md`. Backend-specific steps are in `
 |---|---|
 | `HERDR_ENV=1` | herdr |
 | `HC_TERMINAL_ID` set and `hc server status` succeeds | herdr-app |
-| Both | Ask the user once which one to use |
-| Neither | Say "smith needs a Herdr TUI pane or the Herdr app", and stop |
+| `REX_BLOCK` set and `rex whoami --json` succeeds | rex |
+| More than one | Ask the user once which one to use |
+| None | Say "smith needs a Herdr TUI pane, the Herdr app, or a Rex terminal", and stop |
 
 Read `references/<backend>.md` now and use its sections wherever this file says § <name>. Read `references/gotchas.md` (the Common section plus your backend's section) before the first run in a session. Read each reference file with your file-read tool, or one `cat` per file, never several joined by `echo` separators: zsh expands a word that starts with `=` (`echo ======`), fails, and the rest of the command never runs.
 
@@ -28,7 +29,7 @@ See `references/<backend>.md` § Agent support. Worker kinds come from Herdr, an
 
 ## 1. Preflight
 
-1. Run `references/<backend>.md` § Preflight. It checks the environment, finds your own kind, settles worker kinds and creates or reuses the run directory `~/.smith/runs/<repo>-<YYYY-MM-DD>` (`-app` is added on herdr-app).
+1. Run `references/<backend>.md` § Preflight. It checks the environment, finds your own kind, settles worker kinds and creates or reuses the run directory `~/.smith/runs/<repo>-<YYYY-MM-DD>` (`-app` on herdr-app, `-rex` on rex).
 2. If a project or global rule forbids worktrees, tell the user this skill needs them and ask once. Record a scoped exception in your memory or notes if they agree.
 
 ## 2. Pick the tasks and the setup
@@ -103,7 +104,7 @@ Ship stacked tasks as stacked PRs (see **Stacked ship** in the templates). After
 
 ## 7. Wrap up
 
-On a yes to the § 5 question, or whenever the user says "close everything", run one command: `RUN=<run> S/close.sh --all --self` on herdr, `RUN=<run> S/app/close.sh --all --self` on herdr-app (details in `references/<backend>.md` § Wrap up). It closes the worker tabs and stops their watchers. Then, once your current turn ends, it closes your own orchestrator tab too. Report what it closed and any warnings in that same turn, and make it your last message: the tab goes right after. If a worker didn't close cleanly, the orchestrator tab stays open so you can sort it out.
+On a yes to the § 5 question, or whenever the user says "close everything", run one command: `RUN=<run> S/close.sh --all --self` on herdr, `RUN=<run> S/app/close.sh --all --self` on herdr-app, or `RUN=<run> S/rex/close.sh --all --self` on rex (details in `references/<backend>.md` § Wrap up). It closes the worker tabs and stops their watchers. Then, once your current turn ends, it closes your own orchestrator tab too. Report what it closed and any warnings in that same turn, and make it your last message: the tab goes right after. If a worker didn't close cleanly, the orchestrator tab stays open so you can sort it out.
 
 Leave out `--self` when the user wants only the workers closed ("close the workers but keep this tab"), or when closing some tasks by id.
 
@@ -122,7 +123,7 @@ For review feedback, a follow-up or a session that lost track of a run ("resume 
 
 - The user approves every spec, every ship and every text posted to GitHub or anywhere else. Workers never decide for the user, and neither do you. Relay, recommend, wait.
 - Workers stop at each gate and ask in plain text, never through an interactive dialog. The kickoff tells them this.
-- Never focus or close tabs, terminals or worktrees you didn't create. Never stop the Herdr server.
+- Never focus or close tabs, terminals or worktrees you didn't create. Never stop the Herdr or Rex server.
 - Your own replies to the user follow the user's normal reporting rules.
 
 ## Install for other agents

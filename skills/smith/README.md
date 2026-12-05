@@ -1,6 +1,6 @@
 # Smith
 
-An agent skill for working on several coding tasks in parallel from one [Herdr](https://herdr.dev) pane or from the Herdr app.
+An agent skill for working on several coding tasks in parallel from one [Herdr](https://herdr.dev) pane, the Herdr app, or a [Rex](https://www.superlogical.com/rex/docs) terminal.
 
 You tell your agent which issues to work on. It becomes the orchestrator: each task gets its own git worktree, a background tab and a worker agent. Workers stop at gates (spec, implemented, PR) and report back. The orchestrator brings you their questions with a recommendation and relays your answers, so nothing is shipped or posted without your OK.
 
@@ -26,6 +26,7 @@ You tell your agent which issues to work on. It becomes the orchestrator: each t
 - One of these, with the orchestrator running inside it:
   - [Herdr](https://herdr.dev) 0.9 or newer (the TUI), in a Herdr pane
   - The Herdr app 0.1.16 or newer, with its `hc` and `herdr-app` commands on your PATH
+  - [Rex](https://www.superlogical.com/rex/docs) 1.0 or newer, with the `rex` CLI on your PATH and `REX_BLOCK` set
 - `git`, `jq` and `bash` (macOS's bash 3.2 is fine)
 - `gh` if you want the orchestrator to pick issues or open PRs
 - At least one coding agent CLI. Install its Herdr integration (`herdr integration install <name>`) to get session resume
@@ -51,7 +52,7 @@ For an agent without skill support, tell it: "Read ~/skills/skills/smith/SKILL.m
 
 ## Usage
 
-Start your agent inside the repo, in a Herdr pane or a Herdr app terminal, then ask for parallel work. Smith picks the backend from where it runs, and asks once if both are available:
+Start your agent inside the repo, in a Herdr pane, a Herdr app terminal, or a Rex terminal, then ask for parallel work. Smith picks the backend from where it runs, and asks once if more than one is available:
 
 - `/smith 101 102 103`
 - "Work on 101 and 102 in parallel"
@@ -78,13 +79,13 @@ A typical run:
 
 The orchestrator can be any of these too. An agent that can run a background command and gets woken when it exits (Claude Code, for example) uses that. Other agents are woken by a Herdr prompt from a detached watcher.
 
-In the Herdr app, workers are `hc` terminals and fewer kinds are checked so far:
+In the Herdr app and Rex, launch and resume commands come from `scripts/launch.tsv`:
 
 | Tier | Agents | What works |
 |---|---|---|
 | A | claude, agy | Everything, including resume with full context |
-| B | pi | Start, gates and watchers. Resume falls back to a catch-up prompt |
-| C | Everything else | Untested. Add a row to `scripts/app/launch.tsv` and try it before relying on it |
+| B | codex, opencode, pi | Start, gates, watchers, and resume when a session id is recorded (otherwise a catch-up prompt) |
+| C | Everything else | Untested. Add a row to `scripts/launch.tsv` and try it before relying on it |
 
 ## How it works
 
@@ -92,21 +93,24 @@ In the Herdr app, workers are `hc` terminals and fewer kinds are checked so far:
 SKILL.md                 orchestrator instructions
 references/herdr.md      Herdr steps: spawn, send, watch, board, resume
 references/herdr-app.md  the same steps for the Herdr app
+references/rex.md        the same steps for Rex
 references/prompts.md    kickoff, approval, ship and relay templates for workers
 references/gotchas.md    known problems from real runs and their fixes
 scripts/spawn.sh         worktree + background tab + worker, recorded in run.json
 scripts/send.sh          prompt a worker and confirm it was delivered
-scripts/mark.sh          workers call this at each gate (gate log, run.json, sidebar label or app message)
+scripts/mark.sh          workers call this at each gate (gate log, run.json, sidebar/tab label or app message)
 scripts/watch.sh         wait until a worker needs the orchestrator, then report or wake it
-scripts/board.sh         status table for the whole run (both backends)
+scripts/board.sh         status table for the whole run (all backends)
 scripts/done.sh          is every worker at its last gate? the orchestrator then offers cleanup once
 scripts/close.sh         close worker tabs and stop their watchers (keeps worktrees and run.json); --self closes the orchestrator tab too
 scripts/close-self.sh    close the orchestrator tab once its turn ends (started by close.sh --self)
 scripts/agents.tsv       per-agent integration, resume arguments and transcript paths
-scripts/app/             Herdr app versions: preflight, spawn, send, watch, close, launch.tsv
+scripts/launch.tsv       shared launch and resume templates for Herdr app and Rex
+scripts/app/             Herdr app versions: preflight, spawn, send, watch, close
+scripts/rex/             Rex versions: preflight, spawn, send, watch, close
 ```
 
-Each run keeps its state in `~/.smith/runs/<repo>-<date>/` (`<repo>-<date>-app/` for the Herdr app): `run.json` holds one record per task (branch, worktree, tab, pane, agent kind, session ID, gate, PR), and `gates/<id>.md` is the gate log.
+Each run keeps its state in `~/.smith/runs/<repo>-<date>/` (`-app` for the Herdr app, `-rex` for Rex): `run.json` holds one record per task (branch, worktree, tab/window, pane/block, agent kind, session ID, gate, PR), and `gates/<id>.md` is the gate log.
 
 ## Notes
 

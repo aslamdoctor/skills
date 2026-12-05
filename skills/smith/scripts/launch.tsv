@@ -1,3 +1,5 @@
 claude	claude --session-id {session} {prompt}	claude --resume {session} {prompt}
 agy	agy -i {prompt}	agy --conversation {session} -i {prompt}
+codex	codex {prompt}	codex resume {session} {prompt}
+opencode	opencode --prompt {prompt}	opencode --session {session} --prompt {prompt}
 pi	pi {prompt}	pi --session {session} {prompt}

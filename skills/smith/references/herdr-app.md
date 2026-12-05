@@ -6,7 +6,7 @@ Smith posts no toasts on this backend. Herdr's own toasts are the only ones.
 
 ## Agent support
 
-Launch commands for each kind are in `S/app/launch.tsv`. Tasks in one run can use different kinds.
+Launch commands for each kind are in `S/launch.tsv`. Tasks in one run can use different kinds.
 
 | Tier | Kinds | What works |
 |---|---|---|

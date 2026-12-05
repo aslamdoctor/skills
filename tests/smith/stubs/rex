@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+# Test stub for the rex CLI.
+# Logs every call to $STUB_DIR/rex.log and answers from $STUB_DIR/rex.<key>.json.
+# Key resolution builds candidate keys from subcommands and optional -b <block>, falling back to shorter prefixes.
+cmd=$(basename "$0")
+d=${STUB_DIR:?set STUB_DIR}
+mkdir -p "$d"
+printf '%q ' "$@" >>"$d/$cmd.log"
+printf '\n' >>"$d/$cmd.log"
+
+words=()
+block=""
+args=("$@")
+i=0
+while [ $i -lt ${#args[@]} ]; do
+	a=${args[$i]}
+	case $a in
+		--) break ;;
+		-b|--block)
+			i=$((i + 1))
+			block=${args[$i]:-}
+			;;
+		-s|--session|-w|--window|-c|--cwd|-S|--server|-C|--client|--shell|--env|--format|--timeout|--color)
+			i=$((i + 1))
+			;;
+		-*)
+			;;
+		*)
+			words+=("$a")
+			;;
+	esac
+	i=$((i + 1))
+done
+
+if [ "${words[0]:-}" = events ]; then
+	[ -f "$d/rex.events.delay" ] && sleep "$(cat "$d/rex.events.delay")"
+	[ -f "$d/rex.events.jsonl" ] && cat "$d/rex.events.jsonl"
+	exec sleep "${STUB_EVENTS_SLEEP:-3600}"
+fi
+
+try_key() {
+	local key=$1 cnt code
+	if [ -f "$d/$cmd.$key.1.json" ]; then
+		cnt=$(( $(cat "$d/$cmd.$key.count" 2>/dev/null || echo 0) + 1 ))
+		echo "$cnt" >"$d/$cmd.$key.count"
+		[ -f "$d/$cmd.$key.$cnt.json" ] || cnt=$(ls "$d/$cmd.$key".*.json | wc -l | tr -d ' ')
+		cat "$d/$cmd.$key.$cnt.json"
+		code=0
+		[ -f "$d/$cmd.$key.$cnt.exit" ] && code=$(cat "$d/$cmd.$key.$cnt.exit")
+		exit "$code"
+	fi
+	if [ -f "$d/$cmd.$key.json" ]; then
+		[ -f "$d/$cmd.$key.sleep" ] && exec sleep "$(cat "$d/$cmd.$key.sleep")"
+		cat "$d/$cmd.$key.json"
+		code=0
+		[ -f "$d/$cmd.$key.exit" ] && code=$(cat "$d/$cmd.$key.exit")
+		exit "$code"
+	fi
+}
+
+if [ -n "$block" ]; then
+	if [ "${#words[@]}" -ge 3 ]; then
+		try_key "${words[0]}.${words[1]}.$block.${words[2]}"
+	fi
+	if [ "${#words[@]}" -ge 2 ]; then
+		try_key "${words[0]}.${words[1]}.$block"
+		try_key "${words[0]}.$block.${words[1]}"
+	fi
+	if [ "${#words[@]}" -ge 1 ]; then
+		try_key "${words[0]}.$block"
+	fi
+fi
+
+n=${#words[@]}
+[ "$n" -gt 4 ] && n=4
+while [ "$n" -ge 1 ]; do
+	key=$(IFS=.; echo "${words[*]:0:n}")
+	try_key "$key"
+	n=$((n - 1))
+done
+
+echo '{}'
+exit 0

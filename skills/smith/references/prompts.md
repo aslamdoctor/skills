@@ -5,7 +5,7 @@ Fill the `<...>` slots from the setup table. Send each prompt the way your backe
 ## Kickoff
 
 ```
-You are a worker for <task: issue URL or one-line description>, run from an orchestrator agent in another Herdr tab. You are in a dedicated git worktree. Its branch already exists and was cut from <base-ref>. PRs target <pr-base>. Don't create branches or worktrees, and never git push until told.
+You are a worker for <task: issue URL or one-line description>, run from an orchestrator agent in another terminal tab. You are in a dedicated git worktree. Its branch already exists and was cut from <base-ref>. PRs target <pr-base>. Don't create branches or worktrees, and never git push until told.
 
 Before starting read: <issue + comments via gh / the parent issue / project docs or notes / the repo instruction files (AGENTS.md, CLAUDE.md, ...)>. Follow the conventions of recent sibling work on this branch.<dependency note>
 
@@ -32,7 +32,7 @@ It updates the run record and tells the orchestrator. Ask questions in plain tex
 For a review task (the ID is an open PR). The worker runs in the repo root with no worktree.
 
 ```
-You are a worker reviewing PR <PR URL>, run from an orchestrator agent in another Herdr tab. You are in the main checkout, which other review workers share. This is a review, not a coding task: don't switch branches, create branches or worktrees, edit files, commit or push.
+You are a worker reviewing PR <PR URL>, run from an orchestrator agent in another terminal tab. You are in the main checkout, which other review workers share. This is a review, not a coding task: don't switch branches, create branches or worktrees, edit files, commit or push.
 
 Follow <review skill path>/SKILL.md for this PR<mode note>. Where the skill asks me a question through a dialog, ask it in plain text at a gate instead.
 

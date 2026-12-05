@@ -48,7 +48,7 @@ resolve_worktree "$id" "$type" "$branch" || exit 1
 if [ "$type" = code ]; then ensure_worktree "$branch" "$base"; fi
 
 # 3-4. Launch template and session.
-row=$(awk -F'\t' -v k="$kind" '$1 == k { print; exit }' "${LAUNCH_TSV:-$here/launch.tsv}")
+row=$(awk -F'\t' -v k="$kind" '$1 == k { print; exit }' "${LAUNCH_TSV:-$here/../launch.tsv}")
 if [ -z "$row" ]; then
 	warn "kind $kind is untested on herdr-app"
 	fresh_t="$kind {prompt}"; resume_t="$kind {prompt}"

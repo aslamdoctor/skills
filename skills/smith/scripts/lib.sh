@@ -85,9 +85,40 @@ hc_turn() {
 	echo "${v:-0}"
 }
 
-# Live state of a task's worker on either backend. Never fails; "gone" when it can't be found.
+# rex backend helpers.
+worker_block() { task_field "$1" block; }
+worker_window() { task_field "$1" window; }
+
+# alive|gone. Never fails: missing block or non-null last_exit is "gone".
+rex_state() {
+	local out
+	[ -n "${1:-}" ] || { echo gone; return 0; }
+	out=$(rex block call -b "$1" process 2>/dev/null) || { echo gone; return 0; }
+	if jq -e 'has("last_exit") and .last_exit == null' <<<"$out" >/dev/null 2>&1; then
+		echo alive
+	else
+		echo gone
+	fi
+}
+
+# Short label for the orchestrator's Rex tab: SMITH-ORC plus last 4 alphanumeric chars uppercased.
+rex_orch_label() {
+	local clean
+	clean=$(printf '%s' "$1" | tr -cd 'a-zA-Z0-9' | tr 'a-z' 'A-Z')
+	echo "SMITH-ORC${clean: -4}"
+}
+
+# Lightweight check for common first-run trust or interactive permission dialogs on a terminal capture.
+rex_is_blocked() {
+	printf '%s' "$1" | rg -qi '(do you trust|trust this folder|trust the files|yes, i trust|allow this tool|permission required|press enter to continue|select a model|sign in to continue)'
+}
+
+# Live state of a task's worker on any backend. Never fails; "gone" when it can't be found.
 task_state() {
-	if [ "$(run_backend)" = herdr-app ]; then hc_state "$(worker_hc "$1")"; return; fi
+	case "$(run_backend)" in
+		herdr-app) hc_state "$(worker_hc "$1")"; return ;;
+		rex) rex_state "$(worker_block "$1")"; return ;;
+	esac
 	if [ "$(task_field "$1" kind)" = custom ]; then
 		if pane_alive "$(task_field "$1" pane)"; then echo alive; else echo gone; fi
 	else
